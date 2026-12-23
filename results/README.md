@@ -26,6 +26,13 @@ Sets ending in `_tune` hold the tuning eyes (`quick_shift.py`), the others the 1
 
 | plan | folder | eyes | settings | FID | new spots, target DR2 | new spots, target DR3 | PSNR 0->2 |
 |---|---|---|---|---|---|---|---|
+| P1 with P4 and P5a | `P1/pair` | 1000 benchmark | from noise, CFG 4 | 12.90 +- 0.26 | 4.5 / 5.1 | 19.5 / 19.7 | 37.8 |
+| P1 with P4 and P5a | `P1/pair_e1_tune` | 240 tuning | from the inverted eye, CFG 2 | - | 0.1 / 0.0 | 0.2 / 0.1 | 41.8 |
+| P1 with P4 and P5a | `P1/pair_e2_tune` | 240 tuning | from the inverted eye, CFG 4 | - | 0.1 / 0.0 | 1.0 / 0.4 | 41.8 |
+| P1 with P4 and P5a | `P1/pair_e3_tune` | 240 tuning | from noise, CFG 2.5 | - | 5.4 / 5.4 | 14.3 / 13.3 | 38.0 |
+| P1 with P4 and P5a | `P1/pair_e4_tune` | 240 tuning | from noise, CFG 4 | - | 5.3 / 5.2 | 23.4 / 20.4 | 38.0 |
+| P1 with P4 and P5a | `P1/pair_e5_tune` | 240 tuning | from noise, CFG 6 | - | 5.3 / 5.1 | 37.1 / 33.0 | 38.1 |
+| P1 with P4 and P5a | `P1/pair_e6_tune` | 240 tuning | as e4, but asked for the eye's own grade (0->0, 1->1): the control | - | - / - | - / - | - |
 | P5d CFG 2 for DR4 -> DR3 only | `P5/p5d_43cfg2` | 1000 benchmark | v3's edits, only 4->3 is new | 11.81 +- 0.31 | 0.2 / 0.1 | 2.2 / 1.5 | 41.0 |
 | P6 detour over DR4 | `P6/via` | 1000 benchmark | CFG 3, noise level 0.6 on the way back down, only 0->2 and 1->2, the rest is v3's | 12.36 +- 0.29 | 6.3 / 4.9 | 2.2 / 1.5 | 37.3 |
 | P6 detour over DR4 | `P6/via_a_tune` | 240 tuning | CFG 3 both ways | - | 0.8 / 0.6 | 8.1 / 5.6 | 39.4 |
@@ -39,27 +46,19 @@ Sets ending in `_tune` hold the tuning eyes (`quick_shift.py`), the others the 1
 
 | plan | folder | eyes | settings |
 |---|---|---|---|
-| P1 with P4 and P5a | `P1/pair` | 1000 benchmark | from noise, CFG 4 |
-| P1 with P4 and P5a | `P1/pair_e1_tune` | 240 tuning | from the inverted eye, CFG 2 |
-| P1 with P4 and P5a | `P1/pair_e2_tune` | 240 tuning | from the inverted eye, CFG 4 |
-| P1 with P4 and P5a | `P1/pair_e3_tune` | 240 tuning | from noise, CFG 2.5 |
-| P1 with P4 and P5a | `P1/pair_e4_tune` | 240 tuning | from noise, CFG 4 |
-| P1 with P4 and P5a | `P1/pair_e5_tune` | 240 tuning | from noise, CFG 6 |
-| P1 with P4 and P5a | `P1/pair_e6_tune` | 240 tuning | as e4, but asked for the eye's own grade (0->0, 1->1): the control |
 | P2 grade LoRA | `P2/lora` | 1000 benchmark | CFG 3 |
 | P2 grade LoRA | `P2/lora_e1_tune` | 240 tuning | CFG 3 |
 | P2 control, steps do not know the grade | `P2/lora_ctrl` | 1000 benchmark | CFG 3 |
 | P2 control, steps do not know the grade | `P2/lora_ctrl_e1_tune` | 240 tuning | CFG 3 |
 | P3 ordinal guidance | `P3/ord` | 1000 benchmark | CFG 3, scale 3 |
-| P3 ordinal guidance | `P3/ord_e1_tune` | 240 tuning | CFG 3, scale 0 (must equal v3) |
-| P3 ordinal guidance | `P3/ord_e2_tune` | 240 tuning | CFG 3, scale 1 |
-| P3 ordinal guidance | `P3/ord_e3_tune` | 240 tuning | CFG 3, scale 3 |
-| P3 ordinal guidance | `P3/ord_e4_tune` | 240 tuning | CFG 1.5, scale 3 |
-| P3 ordinal guidance | `P3/ord_e5_tune` | 240 tuning | CFG 1.5, scale 6 |
+| P3 ordinal guidance | `P3/ord_e1_tune` | 240 tuning | CFG 3, scale 3 |
 | P4 visible disease, alone | `P4/vis` | 1000 benchmark | CFG 3 |
 | P4 visible disease, alone | `P4/vis_e1_tune` | 240 tuning | CFG 3 |
 | P5b neighbour-grade loss on P1 | `P5/pair_adj` | 1000 benchmark | from noise, CFG 4 |
 | P5b neighbour-grade loss on P1 | `P5/pair_adj_e1_tune` | 240 tuning | from noise, CFG 4 |
+| P6 detour over DR4, second try | `P6/via2_e1_tune` | 240 tuning | CFG 3 both ways, noise level 0.65 on the way back down, target DR2 only |
+| P6 detour over DR4, second try | `P6/via2_e2_tune` | 240 tuning | CFG 3 both ways, noise level 0.70 on the way back down, target DR2 only |
+| P6 detour over DR4, second try | `P6/via2_e3_tune` | 240 tuning | CFG 3 both ways, noise level 0.75 on the way back down, target DR2 only |
 
 ## Known sets, measured the same way
 
@@ -79,9 +78,14 @@ Graded on the main laptop with the Berens graders, 1000 benchmark eyes. Share = 
 | `v3` | 0.542 | 0.356 | 0.19 / 0.04 | 0.65 / 0.56 / 0.71 | 0.43 | 0.47 / 1.43 | the start |
 | `v3_p1small_w6` | 0.552 | 0.381 | 0.67 / 0.65 | as v3 | 0.65 | 1.46 / as v3 | best before tonight |
 | `P7/flag` | 0.613 | 0.392 | 0.38 / 0.31 | 0.86 / 0.86 / 1.20 | 0.72 | 0.74 / 1.74 | fails: DR0->DR2 share (mark 0.60), new spots for DR2, FID on 5000 edits +0.64 (limit +0.6), KID_acq DR2 +0.50 (limit +0.3), blur gradient |
+| `P6/via` | 0.551 | 0.383 | 1.40 / 1.55 | as v3 | 0.97 | 1.90 / as v3 | fails: too strong (limit 1.35), KID_acq DR2 +0.39 (limit +0.3), 6.2 new spots for DR0->DR2 (over 5 is too many) |
+| `P5/p5d_43cfg2` | 0.540 | - | as v3 | as v3 | 0.43 | as v3 | works for its one pair: share DR4->DR3 0.35 -> 0.68 [+0.24, +0.44]; still fails the DR2 marks, as v3 does |
 
-Tuning eyes: P6 `via_c_tune` wins for DR2 (shares 1.03 / 1.20), all P6 settings fail for DR3. P7 stops by its own rule: flag on minus flag off is +0.03 for DR0->DR2,
-the plan needs +0.10. P7's gain for DR3 is therefore not explained by the flag.
+- **P7, tuning eyes:** stops by its own rule. Flag on minus flag off is +0.03 for DR0->DR2, the plan needs +0.10. Its gain for DR3 is therefore not explained by the flag.
+- **P6, tuning eyes:** `via_c_tune` wins for DR2 (shares 1.03 / 1.20), all three settings fail for DR3. On the benchmark the same setting came out clearly stronger,
+  and split: about a quarter of the "DR2" edits stay at DR4, about a quarter do not change.
+- **P6, second try:** gentler settings (noise level 0.65, 0.70, 0.75 on the way back down) on the tuning eyes. Rule fixed before grading: new spots 0->2 between 1 and 5,
+  share 0->2 at least 0.60, and of those the one with robust E closest to 1.2. If none passes, P6 stops.
 
 ## Notes
 
@@ -95,3 +99,8 @@ the plan needs +0.10. P7's gain for DR3 is therefore not explained by the flag.
   P1 with the DR2 rows (`--p_fwd 0.2`) would be a fair extra run.
 - **P7 log:** the neighbour grade explains the validation photos worse by +0.02/+0.08/+0.15/+0.23/-0.21 % after training
   (before: -0.00/+0.04/+0.09/+0.14/-0.11 %), so the model uses the grade a little more than v3 does.
+- **P1 log:** the neighbour grade explains the validation photos worse by +0.02/+0.08/+0.15/+0.21/-0.16 % after training, about the same as P7.
+  From pure noise (e3 to e5) P1 adds disease strongly, from the inverted eye (e1, e2) hardly at all.
+- **P3 fails its first check.** After 45 minutes of training the classifier on noisy latents reaches an AUC for DR2+ of 0.605 at tau 0.6 (0.60 to 0.62 at all
+  noise levels); the plan needs about 0.70 and says to drop P3 below that. It trained for 168,000 steps and overfits: the 12-minute version had 0.66.
+  Only the default setting (CFG 3, scale 3) is still run, at the very end, so that the table is complete.

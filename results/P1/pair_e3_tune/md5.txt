@@ -1,0 +1,1 @@
+60b11267e9478213914e3dcc9e32e539  latents_cfg2.5.pt
