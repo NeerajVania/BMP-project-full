@@ -1,0 +1,52 @@
+# Rectified Flow v2 -- the retrain after the job-549/550 diagnosis.
+#   python hpc/train_rf_hpc.py --cfg configs/rectified_flow_v2.yaml
+# Layered on top of configs/rectified_flow.yaml, like rectified_flow_hpc.yaml.
+#
+# Changes vs the first run (configs/rectified_flow_hpc.yaml, job 521):
+#   1. data      : 4,688 images (DR3 167 -> 700, DR4 39 -> 689, see expand_dataset.py)
+#   2. ordinal   : equidistant margins (ordinal_input True, learned False) -- the
+#                  best row of Table 1 in arXiv:2602.24013
+#   3. structure : OFF. Job 550: masking RETFound gave a stronger grade effect
+#                  (DR0->DR4 swing +0.84 vs +0.51 at SDEdit tau 0.6), and SDEdit
+#                  supplies the source anatomy at sampling time. Table 1's best
+#                  FID row is also the no-structure equidistant model.
+#   4. epochs    : 35 -> 150 (~39,600 steps vs 6,930); the first run's loss was
+#                  still falling when it stopped. Only the best-val-loss
+#                  checkpoint is kept.
+# Writes to ./out_rf_v2 so the first run's ./out_rf is never touched.
+# Booleans must be set here, not on the CLI: config.py parses bool flags with
+# type=bool, and bool("False") is True.
+
+accelerator: 'gpu'
+devices: [0]
+max_epochs: 150
+seed: 42
+
+training:
+  out_dir: './out_rf_v2'
+
+data:
+  # Trailing slash REQUIRED: root_dir is concatenated with the CSV's
+  # image_path column (root_dir + image_path), not path-joined.
+  csv_file: './dataset/processed_images_metadata.csv'
+  root_dir: './dataset/processed_images/'
+  encoder_transform: False
+  diffusion_transform: True
+  use_imbalanced_sampler: True
+  batch_size: 16
+  num_workers: 8
+  image_resolution: 256
+
+vae:
+  checkpoint: 'model_weights/VAE/checkpoints/model.pt'
+
+encoder:
+  name: 'RETFound_dinov2_meh'   # unused while use_structure is False
+  checkpoint: null
+
+model:
+  name: 'DiT'
+  use_structure: False
+  learn_sigma: False            # velocity prediction: 4 output channels
+  ordinal_input: True           # equidistant margins
+  learned_ordinal_input: False

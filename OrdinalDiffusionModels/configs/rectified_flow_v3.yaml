@@ -1,0 +1,49 @@
+# Rectified Flow v3 -- v2's recipe on the larger "option A" dataset.
+#   python hpc/train_rf_hpc.py --cfg configs/rectified_flow_v3.yaml
+# Layered on top of configs/rectified_flow.yaml, like rectified_flow_v2.yaml.
+#
+# Only two changes vs v2 (configs/rectified_flow_v2.yaml, job 575):
+#   1. data   : 19,165 images = every usable DR1-DR4 image in the Kaggle EyePACS
+#               train set + DR0 raised to 10,000
+#               (DR0 9999 / DR1 2420 / DR2 5202 / DR3 855 / DR4 689); patients
+#               39457 and 13 are held out (our test eyes 39457_left, 13_right).
+#   2. epochs : 150 -> 75. The dataset is ~4x larger, so 75 epochs is ~81k
+#               optimizer steps, about 2x v2's 39,750.
+# Structure conditioning stays OFF (no RETFound, no paper encoder).
+# Writes to ./out_rf_v3 so earlier runs are never touched.
+# Booleans must be set here, not on the CLI: config.py parses bool flags with
+# type=bool, and bool("False") is True.
+
+accelerator: 'gpu'
+devices: [0]
+max_epochs: 75
+seed: 42
+
+training:
+  out_dir: './out_rf_v3'
+
+data:
+  # Trailing slash REQUIRED: root_dir is concatenated with the CSV's
+  # image_path column (root_dir + image_path), not path-joined.
+  csv_file: './dataset/processed_images_metadata.csv'
+  root_dir: './dataset/processed_images/'
+  encoder_transform: False
+  diffusion_transform: True
+  use_imbalanced_sampler: True
+  batch_size: 16
+  num_workers: 8
+  image_resolution: 256
+
+vae:
+  checkpoint: 'model_weights/VAE/checkpoints/model.pt'
+
+encoder:
+  name: 'RETFound_dinov2_meh'   # unused while use_structure is False
+  checkpoint: null
+
+model:
+  name: 'DiT'
+  use_structure: False
+  learn_sigma: False            # velocity prediction: 4 output channels
+  ordinal_input: True           # equidistant margins
+  learned_ordinal_input: False

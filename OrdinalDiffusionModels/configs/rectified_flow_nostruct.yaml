@@ -1,0 +1,42 @@
+# FALLBACK config: full 35-epoch RF run WITHOUT structural conditioning.
+#
+# Use this only if hpc/prefetch_retfound.sh fails with GatedRepoError/401,
+# meaning the HuggingFace access request for YukunZhou/RETFound_dinov2_meh has
+# not been approved yet. This trains the paper's non-"struct" variant: the DiT
+# still gets ordinal severity conditioning, but no RETFound structure embedding.
+# Results are NOT comparable to the learnstruct numbers.
+#
+#   sbatch hpc/train_rf_nostruct.sbatch
+#
+# Separate output dir (out_rf_nostruct) so it cannot be confused with a real
+# structure-conditioned run.
+
+accelerator: 'gpu'
+devices: [0]
+max_epochs: 35
+seed: 42
+
+training:
+  out_dir: './out_rf_nostruct'
+
+data:
+  csv_file: './dataset/processed_images_metadata.csv'
+  root_dir: './dataset/processed_images/'
+  encoder_transform: False
+  diffusion_transform: True
+  use_imbalanced_sampler: True
+  batch_size: 16
+  num_workers: 8
+  image_resolution: 256
+
+vae:
+  checkpoint: 'model_weights/VAE/checkpoints/model.pt'
+
+encoder:
+  name: 'RETFound_dinov2_meh'
+  checkpoint: null
+
+model:
+  name: 'DiT'
+  use_structure: False
+  learn_sigma: False
