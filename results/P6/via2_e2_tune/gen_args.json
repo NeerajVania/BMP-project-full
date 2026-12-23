@@ -1,0 +1,41 @@
+{
+ "exp": "model_weights/RF_v3",
+ "ckpt": null,
+ "out": "/tmp/s202301060-night/via2/via2_e2_tune",
+ "mode": "via",
+ "start": "inv",
+ "base": "out/bench/v3_inversion/latents_cfg3.pt",
+ "do": [
+  "02",
+  "12"
+ ],
+ "via": 4,
+ "cfg2": null,
+ "tau2": 0.7,
+ "cfg": 3.0,
+ "tau": 0.8,
+ "steps": 25,
+ "sig": 0.1,
+ "cured": 0,
+ "visible": [
+  2,
+  3
+ ],
+ "clf": null,
+ "clf_scale": 0.0,
+ "clf_cap": 0.3,
+ "clf_when": "up",
+ "sources": "out/gradeshift/tune_sources.csv",
+ "per_grade": 80,
+ "source_grades": [
+  0,
+  1,
+  2
+ ],
+ "targets": [
+  2
+ ],
+ "batch": 32,
+ "bf16": 1,
+ "tiny": 0
+}

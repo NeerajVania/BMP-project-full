@@ -38,6 +38,9 @@ Sets ending in `_tune` hold the tuning eyes (`quick_shift.py`), the others the 1
 | P6 detour over DR4 | `P6/via_a_tune` | 240 tuning | CFG 3 both ways | - | 0.8 / 0.6 | 8.1 / 5.6 | 39.4 |
 | P6 detour over DR4 | `P6/via_b_tune` | 240 tuning | CFG 3 up, CFG 4 back down | - | 0.6 / 0.4 | 10.4 / 7.8 | 39.6 |
 | P6 detour over DR4 | `P6/via_c_tune` | 240 tuning | CFG 3 both ways, noise level 0.6 on the way back down | - | 4.3 / 2.8 | 7.5 / 5.4 | 37.8 |
+| P6 detour over DR4, second try | `P6/via2_e1_tune` | 240 tuning | CFG 3 both ways, noise level 0.65 on the way back down, target DR2 only | - | 3.1 / 2.1 | - / - | 38.1 |
+| P6 detour over DR4, second try | `P6/via2_e2_tune` | 240 tuning | CFG 3 both ways, noise level 0.70 on the way back down, target DR2 only | - | 1.8 / 1.6 | - / - | 38.5 |
+| P6 detour over DR4, second try | `P6/via2_e3_tune` | 240 tuning | CFG 3 both ways, noise level 0.75 on the way back down, target DR2 only | - | 1.0 / 0.9 | - / - | 38.9 |
 | P7 visible flag | `P7/flag` | 1000 benchmark | CFG 3, flag on | 12.53 +- 0.30 | 0.7 / 0.3 | 4.2 / 3.0 | 40.5 |
 | P7 visible flag | `P7/flag_e1_tune` | 240 tuning | CFG 3, flag on | - | 0.4 / 0.3 | 3.1 / 3.0 | 41.2 |
 | P7 visible flag | `P7/flag_e2_tune` | 240 tuning | CFG 3, flag off: the control | - | 0.3 / 0.3 | 2.8 / 2.6 | 41.3 |
@@ -56,9 +59,6 @@ Sets ending in `_tune` hold the tuning eyes (`quick_shift.py`), the others the 1
 | P4 visible disease, alone | `P4/vis_e1_tune` | 240 tuning | CFG 3 |
 | P5b neighbour-grade loss on P1 | `P5/pair_adj` | 1000 benchmark | from noise, CFG 4 |
 | P5b neighbour-grade loss on P1 | `P5/pair_adj_e1_tune` | 240 tuning | from noise, CFG 4 |
-| P6 detour over DR4, second try | `P6/via2_e1_tune` | 240 tuning | CFG 3 both ways, noise level 0.65 on the way back down, target DR2 only |
-| P6 detour over DR4, second try | `P6/via2_e2_tune` | 240 tuning | CFG 3 both ways, noise level 0.70 on the way back down, target DR2 only |
-| P6 detour over DR4, second try | `P6/via2_e3_tune` | 240 tuning | CFG 3 both ways, noise level 0.75 on the way back down, target DR2 only |
 
 ## Known sets, measured the same way
 
