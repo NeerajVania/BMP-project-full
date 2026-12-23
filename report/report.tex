@@ -1,0 +1,837 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------
+% Packages
+% ------------------------------------------------------------------
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric,calc}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+
+\definecolor{daublue}{RGB}{20,60,140}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Counterfactual Fundus Generation for DR}
+\rhead{\small DA-IICT, Gandhinagar}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\newcommand{\Heun}{Heun inversion}
+
+% ------------------------------------------------------------------
+\begin{document}
+% ------------------------------------------------------------------
+
+% ======================= Title page ===============================
+\begin{titlepage}
+\centering
+\vspace*{0.5cm}
+\includegraphics[width=4.2cm]{figures/dau_logo.png}\\[0.8cm]
+{\Large \textsc{Dhirubhai Ambani University}}\\[0.1cm]
+{\large (Dhirubhai Ambani Institute of Information and Communication Technology)}\\[0.1cm]
+{\large Gandhinagar, Gujarat, India}\\[1.4cm]
+
+\rule{\textwidth}{1.2pt}\\[0.4cm]
+{\LARGE \bfseries \color{daublue}
+Generating Diabetic Retinopathy Counterfactuals\\[0.2cm]
+of Colour Fundus Images with\\[0.2cm]
+Ordinal Rectified-Flow Latent Diffusion}\\[0.4cm]
+\rule{\textwidth}{1.2pt}\\[1.2cm]
+
+{\large \textbf{Project Report}}\\[1.4cm]
+
+{\large Submitted by}\\[0.3cm]
+\begin{tabular}{ll}
+\textbf{Neeraj Vania}  & \textbf{202301060} \\[2pt]
+\textbf{Bhumsar Boro}  & \textbf{202301002} \\
+\end{tabular}\\[1.4cm]
+
+{\large Under the guidance of}\\[0.3cm]
+{\Large \textbf{Prof.\ Anurava Chakravarty}}\\[2.0cm]
+
+\vfill
+{\large December 2026}
+\end{titlepage}
+
+% ======================= Abstract =================================
+\begin{abstract}
+Deep-learning systems for grading diabetic retinopathy (DR) need many labelled
+examples of every severity grade, yet public fundus datasets are dominated by
+healthy eyes: in the EyePACS collection fewer than 5\% of images show severe
+non-proliferative (grade~3) or proliferative (grade~4) disease. We study whether a
+generative model can create realistic \emph{counterfactual} fundus images,
+i.e.\ the \emph{same} eye shown at a different DR grade, as a way to enrich the
+under-represented grades and to visualise how the disease changes the retina. We
+train a variational autoencoder and a 459\,M-parameter Diffusion Transformer with a
+rectified-flow objective, conditioned on the DR grade as an ordinal value, on up to
+19{,}165 preprocessed EyePACS colour fundus images. Our first design used a frozen
+RETFound (DINOv2) foundation model as a structural encoder to keep the identity of the
+eye; this failed because the RETFound embedding also encodes disease severity and
+suppresses the grade condition. We then studied SDEdit with and without the RETFound
+encoder, retrained without it, and compared several editing samplers that exploit the
+deterministic rectified-flow ODE. Second-order \Heun{} at $\tau=0.8$ gave the best
+balance: 37.0\,dB PSNR to the source image, a predicted-grade swing of $+2.9$ between
+DR0 and DR4 targets, and a label agreement (QWK) of 0.78; on an external dataset
+(DeepDRiD) it reached 36.8\,dB and QWK 0.81. We also report a source-to-target FID
+matrix and discuss the remaining limitations, most notably a haze artefact at DR4.
+\end{abstract}
+
+\tableofcontents
+\vspace{0.6cm}
+
+% ======================= 1 Introduction ===========================
+\section{Introduction}
+
+Diabetic retinopathy (DR) is a microvascular complication of diabetes and one of
+the leading causes of preventable blindness in working-age adults. Around 103 million
+people worldwide were estimated to live with DR in 2020, and the number is projected to
+exceed 160 million by 2045~\cite{teo2021}. Because the early stages are symptom-free,
+screening programmes photograph the retina with a fundus camera and grade the
+image on the five-level International Clinical DR scale~\cite{wilkinson2003}:
+\textbf{DR0} (no DR), \textbf{DR1} (mild non-proliferative, microaneurysms only),
+\textbf{DR2} (moderate non-proliferative), \textbf{DR3} (severe non-proliferative)
+and \textbf{DR4} (proliferative DR, with new vessel growth). The grade decides whether
+a patient is re-screened, referred, or treated.
+
+Convolutional and transformer networks can grade colour fundus photographs with
+high accuracy, but only when they see enough examples of every grade. In practice,
+the grades that matter most clinically are the rarest. This project asks a
+generative question: \emph{given a fundus photograph of a particular eye with a
+known grade, can we synthesise the same eye at every other grade?} Such
+\emph{counterfactual} images keep the patient-specific anatomy (optic disc, vessel
+tree, macula, camera characteristics) fixed and change only the disease-related
+appearance, so they can be used to augment the minority grades and to visualise how
+disease progression or regression would look in a specific eye.
+
+We build a latent generative model based on a Diffusion Transformer
+(DiT)~\cite{peebles2023} trained with a rectified-flow objective~\cite{liu2023flow}
+in the latent space of a variational autoencoder~\cite{rombach2022}. The grade is
+supplied as an ordinal value rather than as an unordered class, so that neighbouring
+grades are close in conditioning space. The main contributions of this project are:
+\begin{itemize}
+  \item A complete training pipeline (preprocessing, VAE, ordinal rectified-flow DiT)
+        on Kaggle EyePACS images, trained on a GPU cluster.
+  \item An empirical study showing \emph{why} a RETFound-DINOv2 structural encoder
+        is a poor identity condition for counterfactual generation.
+  \item A comparison of image-editing samplers --- SDEdit (with and without the
+        structural encoder), Euler and Heun ODE inversion, and FlowEdit --- with
+        \Heun{} emerging as the best trade-off between preserving the eye and
+        changing its grade.
+  \item Quantitative evaluation (PSNR, identity similarity, classifier-based grade
+        metrics, FID) on EyePACS and on an external dataset (DeepDRiD).
+\end{itemize}
+
+% ======================= 2 Motivation =============================
+\section{Motivation}
+
+\paragraph{Scarcity of diseased images.}
+The Kaggle EyePACS training set contains 35{,}126 images, of which roughly 73\%
+are DR0 and only about 2.5\% and 2.0\% are DR3 and DR4 respectively. A grading
+network trained on this distribution sees more than 35 healthy eyes for every
+proliferative one. Re-weighting or oversampling only repeats the same few hundred
+diseased images and does not add new anatomy, cameras, or lesion configurations.
+
+\paragraph{Why counterfactuals rather than unconditional samples?}
+A class-conditional generator can produce new DR4 images, but each sample is a
+new, unrelated eye. A counterfactual generator instead produces \emph{paired}
+images: the same retina with and without (or with more or less) disease. These pairs
+(i)~enlarge the minority grades while inheriting realistic anatomy from the abundant
+healthy images, (ii)~let a classifier learn the disease signal rather than
+patient- or camera-specific shortcuts, and (iii)~provide an interpretable
+visualisation for clinicians and students of what changes between grades.
+
+\paragraph{Why an ordinal model?}
+DR grades are ordered: DR2 lies between DR1 and DR3. Treating the grade as five
+unrelated classes discards this information. Passing the grade as an ordinal
+scalar encourages a smooth progression of appearance from DR0 to DR4 and makes
+intermediate edits meaningful.
+
+% ======================= 3 Dataset ================================
+\section{Dataset and Preprocessing}
+
+\subsection{EyePACS (Kaggle Diabetic Retinopathy Detection)}
+All training images come from the publicly available EyePACS collection released
+for the Kaggle \emph{Diabetic Retinopathy Detection} challenge~\cite{kaggle2015,cuadros2009}.
+The images are colour fundus photographs captured by different cameras at different
+resolutions (e.g.\ $4288\times2848$, $3888\times2592$, $2592\times1944$), with left
+and right eyes of each patient, and graded DR0--DR4 by clinicians. Image quality
+varies widely: many photographs are under- or over-exposed, blurred, or partly
+occluded.
+
+We trained three successive versions of the model on progressively larger subsets
+(Table~\ref{tab:data}). The final version (v3) uses every usable DR1--DR4 image from
+the Kaggle training set plus 10{,}000 DR0 images. Two patients (IDs 39457 and 13)
+were removed entirely and used as held-out test eyes.
+
+\begin{table}[H]
+\centering
+\caption{Number of images per DR grade used to train each model version.}
+\label{tab:data}
+\begin{tabular}{lrrrrrr}
+\toprule
+Version & DR0 & DR1 & DR2 & DR3 & DR4 & Total \\
+\midrule
+v1 & 1{,}500 & 699 & 1{,}100 & 167 & 39 & 3{,}505 \\
+v2 & 1{,}500 & 699 & 1{,}100 & 700 & 689 & 4{,}688 \\
+v3 & 9{,}999 & 2{,}420 & 5{,}202 & 855 & 689 & 19{,}165 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Preprocessing}
+\begin{enumerate}
+  \item \textbf{Crop to the fundus.} Raw frames contain large black borders around the
+        circular field of view. The image is converted to greyscale, thresholded at
+        intensity 30, and cropped to the bounding box of the bright pixels. A lower
+        threshold leaks faint sensor artefacts and widens the box; we verified that
+        threshold 30 reproduces our processed dataset to within a mean absolute
+        difference of 2.4/255.
+  \item \textbf{Resize} to $256\times256$ pixels (RGB).
+  \item \textbf{Normalise} each channel with the dataset mean
+        $(0.370, 0.228, 0.139)$ and standard deviation $(0.234, 0.151, 0.097)$.
+  \item \textbf{Augment} during diffusion training: random rotation of up to
+        $\pm15^\circ$ (only when the fundus fills the frame top and bottom, so no
+        black corners are rotated in), random horizontal flip, and very mild colour
+        jitter (brightness/contrast 0.05, saturation/hue 0.01) so that colour, which
+        carries lesion information, is not destroyed.
+  \item \textbf{Class balancing.} An imbalanced-dataset sampler draws each grade with
+        roughly equal probability during training.
+  \item \textbf{Split.} 10\% of patients are held out for validation using a
+        patient-grouped split, so the two eyes of a patient never fall into different
+        splits.
+\end{enumerate}
+
+\subsection{External test set: DeepDRiD}
+To check that the method generalises to a different camera and population, we used
+five images from the validation set of the DeepDRiD dataset~\cite{liu2022deepdrid},
+one per grade (DR0--DR4). These were never seen during training and were preprocessed
+with the same cropping pipeline.
+
+% ======================= 4 Methods ================================
+\section{Methods}
+
+The overall approach follows the ordinal latent-diffusion idea of Schmidt
+\emph{et al.}~\cite{schmidt2026}, whose public code base we started from, with three
+main modifications: a rectified-flow objective instead of DDPM noise prediction,
+a different structural encoder (later removed), and image-anchored editing samplers
+for counterfactual generation. Figure~\ref{fig:pipeline} summarises the final pipeline.
+
+\begin{figure}[tbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.55cm,
+  box/.style={draw, rounded corners, minimum height=1.0cm, minimum width=1.9cm,
+              align=center, font=\small, fill=blue!6},
+  gbox/.style={box, fill=green!8},
+  obox/.style={box, fill=orange!10},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}]
+  \node[box] (img) {Source fundus\\$x_{\mathrm{src}}$, grade $g_s$};
+  \node[box, right=of img] (enc) {VAE\\encoder};
+  \node[obox, right=of enc] (inv) {Invert ODE\\$0\!\to\!\tau_s$\\(label $g_s$)};
+  \node[obox, right=of inv] (gen) {Integrate ODE\\$\tau_s\!\to\!0$\\(label $g_t$, CFG)};
+  \node[box, right=of gen] (dec) {VAE\\decoder};
+  \node[gbox, right=of dec] (out) {Counterfactual\\$x_{\mathrm{cf}}$, grade $g_t$};
+  \coordinate (mid) at ($(inv)!0.5!(gen)$);
+  \node[gbox, below=0.8cm of mid, minimum width=5.2cm] (dit)
+      {DiT-L/2 velocity field $v_\theta(z_\tau,\tau,g)$\\ordinal grade embedding};
+  \draw[arr] (img) -- (enc);
+  \draw[arr] (enc) -- node[above,font=\scriptsize]{$z_0$} (inv);
+  \draw[arr] (inv) -- node[above,font=\scriptsize]{$z_{\tau_s}$} (gen);
+  \draw[arr] (gen) -- (dec);
+  \draw[arr] (dec) -- (out);
+  \draw[arr, dashed] (dit) -- (inv);
+  \draw[arr, dashed] (dit) -- (gen);
+\end{tikzpicture}}
+\caption{Counterfactual generation with the final model. The source image is
+encoded into a $4\times64\times64$ latent, carried part of the way towards noise
+along the learned rectified-flow ODE using its own grade, and then integrated back
+to an image using the requested target grade.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Latent autoencoder}
+A convolutional VAE~\cite{kingma2014,rombach2022} compresses a $3\times256\times256$
+image into a $4\times64\times64$ latent (downsampling factor 4; base width 128,
+channel multipliers $[1,2,4]$, two residual blocks per level). It is trained with a
+pixel reconstruction loss, an LPIPS perceptual loss~\cite{zhang2018lpips} (weight 0.5)
+and a small KL penalty ($\beta=2.5\times10^{-4}$). The round trip (encode then decode)
+reaches 39--40\,dB PSNR with vessels fully preserved, so the autoencoder is not the
+quality bottleneck.
+
+\subsection{Ordinal rectified-flow Diffusion Transformer}
+The generative model is a DiT-L/2 transformer~\cite{peebles2023} (24 blocks, hidden
+size 1024, 16 heads, patch size 2; 458.9\,M parameters) that operates on the VAE latent.
+Instead of the DDPM noise-prediction objective~\cite{ho2020} we use
+\emph{rectified flow}~\cite{liu2023flow,lipman2023}, which connects data and noise by
+straight lines:
+\begin{equation}
+  z_\tau = (1-\tau)\,z_0 + \tau\,\varepsilon,\qquad
+  \varepsilon\sim\mathcal{N}(0,I),\quad \tau\in[0,1],
+\end{equation}
+and trains the network to predict the constant velocity along that line:
+\begin{equation}
+  \mathcal{L}(\theta) = \mathbb{E}_{z_0,\varepsilon,\tau,g}
+  \big\lVert v_\theta(z_\tau,\tau,g) - (\varepsilon - z_0)\big\rVert_2^2 .
+\end{equation}
+Sampling solves the ordinary differential equation $\mathrm{d}z/\mathrm{d}\tau =
+v_\theta(z,\tau,g)$ from $\tau=1$ (noise) to $\tau=0$ (image). Rectified flow has two
+advantages for this project: the paths are nearly straight, so 50 solver steps
+suffice, and the sampler is \emph{deterministic}, which makes exact inversion of a real
+image possible (Section~\ref{sec:samplers}).
+
+\paragraph{Ordinal grade conditioning.} The grade $g\in\{0,1,2,3,4\}$ is fed to the
+network as a scalar with equidistant spacing and mapped by a small embedding network to
+the conditioning vector, which is added to the timestep embedding and injected into every
+transformer block through adaptive layer normalisation. Because the embedding is a
+function of a single ordered number, DR2 lies between DR1 and DR3 in conditioning space.
+
+\paragraph{Classifier-free guidance.} During training the grade is replaced by a null
+token with probability 0.1. At sampling time the conditional and unconditional
+velocities are combined~\cite{ho2022cfg}:
+\begin{equation}
+  \hat v = v_\theta(z,\tau,\varnothing) + w\,\big(v_\theta(z,\tau,g) - v_\theta(z,\tau,\varnothing)\big),
+  \qquad w = 4 .
+\end{equation}
+
+\subsection{First attempt: RETFound-DINOv2 as structural encoder}
+\label{sec:retfound}
+To make a generated image depict the \emph{same} eye as the source, the reference
+design conditions the generator on a structure embedding $s$ extracted from the source
+image by a separate encoder. Instead of training our own encoder, we first used the
+frozen \textbf{RETFound} retinal foundation model~\cite{zhou2023retfound} in its
+DINOv2~\cite{oquab2024} ViT-L variant: the patch tokens were mean-pooled into a single
+1024-dimensional vector and added to the conditioning, $c = t + y + s$. Generation
+started from pure Gaussian noise.
+
+This design did not work (details in Section~\ref{sec:res-retfound}):
+\begin{itemize}
+  \item Starting from noise, the generated image was a \emph{different} eye: only the
+        coarse layout (disc and macula position) was transferred, the vessels were
+        re-invented on every run, and PSNR to the source was only 24.5\,dB.
+  \item The grade control was weak: the classifier-predicted grade rose by only
+        $+0.80$ between the DR0 and the DR4 targets.
+  \item The reason was measurable. A linear probe on the RETFound embedding predicts the
+        DR grade with QWK 0.546, i.e.\ RETFound encodes \emph{disease severity}, not
+        only identity. The structure vector therefore tells the model ``this is a DR0
+        eye'' while the label asks for DR4, and the two conditions conflict.
+\end{itemize}
+
+\subsection{Image-anchored editing samplers}
+\label{sec:samplers}
+Since a global embedding cannot carry the vessel tree, we moved to samplers that start
+from the source image itself. Let $z_{\mathrm{src}}$ be the VAE latent of the source,
+$g_s$ its grade, $g_t$ the target grade and $\tau_s\in(0,1]$ the editing strength.
+
+\paragraph{SDEdit.} SDEdit~\cite{meng2022sdedit} adds noise to the source up to level
+$\tau_s$ and denoises it with the target condition:
+$z_{\tau_s} = (1-\tau_s)z_{\mathrm{src}} + \tau_s\varepsilon$, then integrate
+$\tau_s\to0$ with $g_t$. Small $\tau_s$ preserves the eye but limits how much can
+change; large $\tau_s$ changes more but loses identity. We ran SDEdit both with the
+RETFound structure vector and with it masked out.
+
+\paragraph{ODE inversion.} Because the rectified-flow sampler is deterministic, we can
+replace the random noise by the noise that \emph{corresponds} to the source image.
+The ODE is first integrated forwards from $z_{\mathrm{src}}$ at $\tau=0$ to $\tau_s$ under
+the source grade $g_s$ (guidance $w=1$), and then backwards from $\tau_s$ to 0 under the
+target grade $g_t$ (guidance $w=4$), in the spirit of DDIM inversion~\cite{song2021ddim}.
+If $g_t=g_s$ the round trip returns the source up to solver error, so any change is
+caused by the grade.
+
+\paragraph{\Heun{}.} The plain version uses first-order Euler steps. Inversion error
+accumulates with each step, so we also implemented the second-order Heun
+(predictor--corrector) solver~\cite{karras2022}:
+\begin{equation}
+  \tilde z = z_i + \Delta\,\hat v(z_i,\tau_i),\qquad
+  z_{i+1} = z_i + \tfrac{\Delta}{2}\big(\hat v(z_i,\tau_i) + \hat v(\tilde z,\tau_{i+1})\big),
+\end{equation}
+with 25 steps in each direction (50 network calls per direction). This more accurate
+inversion keeps noticeably more of the source structure at the same editing strength.
+
+\paragraph{FlowEdit.} FlowEdit~\cite{kulikov2025flowedit} is an inversion-free method:
+the edited latent starts at $z_{\mathrm{src}}$ and is moved by the difference between
+target- and source-conditioned velocities evaluated on noisy copies that share the same
+noise. We tested it with equal guidance (4/4) and with a stronger target guidance
+(4$\to$10, ``FlowEdit-hi'').
+
+\subsection{Evaluation metrics}
+\label{sec:metrics}
+A counterfactual must (a) stay the same eye and (b) actually show the requested grade.
+No single number captures both, so we report:
+\begin{itemize}
+  \item \textbf{PSNR} (dB) between source and counterfactual: pixel-level faithfulness.
+        It rewards changing nothing, so it must be read together with the grade metrics.
+  \item \textbf{Struct \%}: cosine similarity of identity embeddings from a contrastively
+        trained (SimCLR~\cite{chen2020simclr}) ResNet-50 fundus encoder, rescaled so that
+        0\% equals two unrelated eyes and 100\% equals the identical image.
+  \item \textbf{Grade metrics} from a linear probe on RETFound features (QWK 0.546 on
+        real images): \emph{Swing}, the mean predicted grade of the DR4 counterfactuals
+        minus that of the DR0 counterfactuals (higher means stronger control);
+        \emph{Label QWK}, the quadratic weighted kappa~\cite{cohen1968} between requested
+        and predicted grade; and \emph{Bleed}, how strongly the prediction still follows
+        the source grade instead of the target (lower is better).
+  \item \textbf{FID}~\cite{heusel2017} computed with clean-fid~\cite{parmar2022cleanfid}
+        between counterfactuals and real EyePACS images, for every source--target pair.
+\end{itemize}
+
+% ======================= 5 Training details =======================
+\section{Training Details}
+
+\subsection{Compute environment and the Slurm workflow}
+All training and evaluation ran on the institute's GPU cluster, which is managed by the
+\textbf{Slurm} workload manager. Every stage was written as a batch script and submitted
+with \texttt{sbatch}; a typical job requested one GPU, 8 CPU cores and a wall-clock limit,
+loaded the Anaconda and CUDA modules, activated a dedicated Conda environment
+(Python 3.11, PyTorch 2.8 with CUDA 12.8, PyTorch Lightning) and ran the training or
+evaluation script. We used three kinds of partitions:
+\begin{itemize}
+  \item a full \textbf{NVIDIA H200} GPU for VAE and DiT training and for large evaluations;
+  \item a full \textbf{NVIDIA RTX PRO 6000} (Blackwell) GPU for sampling and evaluation, which needs only about 3\,GB of memory;
+  \item MIG slices (24\,GB) of the RTX PRO 6000 for smoke tests and dry runs.
+\end{itemize}
+Evaluation jobs were chained to their training jobs with
+\texttt{--dependency=afterok:<jobid>}, so the evaluation ran automatically, and only if
+training finished successfully. Progress was followed with \texttt{squeue} and
+\texttt{sacct}, and logs were written to per-job output files.
+
+Two practical constraints shaped the setup. First, the home directory had a 25\,GB
+quota, while a full DiT-L training checkpoint (with optimiser state) is about 5.4\,GB and
+the checkpoint callback briefly needs two of them; we therefore saved weights only and
+kept the single best checkpoint by validation loss. Second, the Blackwell GPUs require a
+CUDA~12.8 build of PyTorch, so the environment was built against \texttt{cu128}.
+
+\subsection{Hyperparameters}
+\begin{table}[H]
+\centering
+\caption{Training configuration of the two networks.}
+\label{tab:hparams}
+\small
+\begin{tabular}{lll}
+\toprule
+ & \textbf{VAE} & \textbf{DiT-L/2 (rectified flow)} \\
+\midrule
+Input / latent         & $3\times256\times256$ / $4\times64\times64$ & $4\times64\times64$ latent \\
+Parameters             & --- & 458.9\,M \\
+Objective              & reconstruction + LPIPS (0.5) + KL ($2.5\!\times\!10^{-4}$) & velocity MSE \\
+Optimiser, LR          & Adam, $1\times10^{-5}$ & AdamW, $5\times10^{-5}$ \\
+Batch size             & 16 & 16 \\
+Precision              & bf16 mixed & bf16 mixed \\
+Epochs                 & 100 & 35 (v1), 150 (v2), 75 (v3) \\
+Label dropout (CFG)    & --- & 0.1 \\
+Sampler                & --- & 50 steps; CFG $w=4$ \\
+Checkpoint selection   & lowest training loss & lowest validation loss \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Training runs}
+\begin{itemize}
+  \item \textbf{VAE} --- 100 epochs on the H200; the best total loss (0.0834) was reached at
+        epoch 98. The same VAE is shared by all DiT versions.
+  \item \textbf{v1} --- 3{,}505 images, RETFound structure conditioning on, 35 epochs
+        ($\approx$6{,}900 optimiser steps, 34 minutes). Final training/validation loss
+        0.565/0.567, still decreasing.
+  \item \textbf{v2} --- 4{,}688 images with many more DR3/DR4 examples, structure encoder
+        removed, 150 epochs ($\approx$39{,}750 steps, 2\,h\,29\,min). Best checkpoint at epoch 109.
+  \item \textbf{v3} --- 19{,}165 images, no structure encoder, 75 epochs
+        ($\approx$81{,}000 steps, 4\,h\,50\,min). Best validation loss 0.4686 at epoch 72;
+        the loss was still slowly falling, so longer training would likely help.
+\end{itemize}
+Generating all five counterfactuals for one source image with \Heun{} takes about 25
+seconds on the H200, including model loading.
+
+% ======================= 6 Results ================================
+\section{Results}
+
+Unless stated otherwise, editing metrics are averaged over 20 EyePACS source images
+(four per grade) and all five target grades. These sources come from the project's
+dataset, so the numbers measure editing behaviour rather than generalisation; the
+DeepDRiD experiment (Section~\ref{sec:deepdrid}) covers unseen data.
+
+\subsection{Why RETFound-DINOv2 failed as structural encoder}
+\label{sec:res-retfound}
+We compared the RETFound embedding with the SimCLR ResNet-50 encoder of the reference
+work on all 3{,}505 v1 images, using patient-grouped 5-fold cross-validation for the
+grade probe (Table~\ref{tab:encoders}). Both identify \emph{which eye} an image comes
+from almost perfectly, but RETFound leaks 1.84$\times$ more grade information. A
+structure condition that already ``knows'' the source grade fights the target label.
+
+\begin{table}[H]
+\centering
+\caption{Identity versus severity content of two candidate structural encoders.}
+\label{tab:encoders}
+\begin{tabular}{lcc}
+\toprule
+Encoder & Identity retrieval (top-1) $\uparrow$ & Grade leakage (QWK) $\downarrow$ \\
+\midrule
+SimCLR ResNet-50 (reference work) & 0.999 & 0.297 \\
+RETFound-DINOv2 (ours, v1)        & 0.997 & 0.546 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{SDEdit with and without RETFound}
+Table~\ref{tab:sdedit} and Figure~\ref{fig:sdedit} show the SDEdit study. With RETFound
+switched on, lowering $\tau_s$ preserves more of the eye (PSNR 24.5$\to$34.0\,dB) but the
+grade effect collapses and vanishes completely at $\tau_s\le0.5$. Masking the RETFound
+vector gives a \emph{stronger} grade change at the same $\tau_s$ (swing $+1.24$ versus
+$+0.71$ at $\tau_s=0.8$), and masked $\tau_s=0.6$ beats the original noise-start pipeline
+on both axes. This was direct evidence that the structural encoder suppresses the label,
+so we retrained without it (v2). The retrained v2 roughly doubled the grade swing at
+comparable faithfulness.
+
+\begin{table}[H]
+\centering
+\caption{SDEdit with and without the RETFound structure vector (``---'': not recorded).}
+\label{tab:sdedit}
+\begin{tabular}{llcccc}
+\toprule
+Model & Structure input & $\tau_s$ & PSNR (dB) $\uparrow$ & Label QWK $\uparrow$ & Swing $\uparrow$ \\
+\midrule
+v1 & RETFound & 1.0 (noise) & 24.5 & --- & $+0.80$ \\
+v1 & RETFound & 0.8 & --- & --- & $+0.71$ \\
+v1 & RETFound & 0.6 & --- & --- & $+0.51$ \\
+v1 & RETFound & 0.4 & 34.0 & --- & $-0.01$ \\
+\midrule
+v1 & masked   & 0.8 & 27.8 & --- & $+1.24$ \\
+v1 & masked   & 0.6 & 31.1 & --- & $+0.84$ \\
+\midrule
+v2 & none (retrained) & 0.8 & 28.7 & 0.706 & $+2.48$ \\
+v2 & none (retrained) & 0.6 & 31.9 & 0.616 & $+2.16$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/sdedit_retfound.png}
+\caption{SDEdit on a DR0 source (first column) towards DR0--DR4 (columns 2--6) with the
+v1 model. Rows: RETFound on with $\tau_s=1.0$, 0.8, 0.6; RETFound masked with
+$\tau_s=0.8$, 0.6. With RETFound on, the targets barely differ; with it masked, exudate-like
+lesions appear as the target grade increases.}
+\label{fig:sdedit}
+\end{figure}
+
+\subsection{Comparison of editing samplers (v3)}
+Table~\ref{tab:samplers} compares all samplers on the final v3 model.
+
+\begin{table}[H]
+\centering
+\caption{Editing samplers on the v3 model, 20 EyePACS sources $\times$ 5 targets.
+Best value per column in bold; the chosen configuration is highlighted.}
+\label{tab:samplers}
+\begin{tabular}{lccccc}
+\toprule
+Method ($\tau_s$) & Struct \% $\uparrow$ & PSNR (dB) $\uparrow$ & Swing $\uparrow$ & Label QWK $\uparrow$ & Bleed $\downarrow$ \\
+\midrule
+v2 SDEdit (0.6)              & 43.5 & 31.88 & $+2.16$ & 0.616 & 0.272 \\
+v3 SDEdit (0.6)              & 29.7 & 32.15 & $+2.28$ & 0.677 & 0.333 \\
+v3 Euler inversion (0.8)     & 30.4 & 36.97 & $+2.95$ & 0.716 & 0.391 \\
+\rowcolor{green!12}
+v3 \textbf{\Heun{} (0.8)}    & 40.9 & 37.02 & $+2.92$ & 0.780 & 0.293 \\
+v3 \Heun{} (1.0)             & 21.4 & 31.01 & $\mathbf{+3.63}$ & \textbf{0.872} & \textbf{0.105} \\
+v3 FlowEdit (0.8)            & \textbf{50.3} & \textbf{37.45} & $+1.51$ & 0.433 & 0.601 \\
+v3 FlowEdit-hi (0.8)         & 41.6 & 35.70 & $+3.14$ & 0.794 & 0.300 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table shows a clear trade-off between faithfulness and grade control:
+\begin{itemize}
+  \item \textbf{SDEdit} injects fresh random noise, so at matched grade control it loses
+        the most structure.
+  \item \textbf{ODE inversion} reaches about 37\,dB PSNR with a swing of $+2.9$: starting from
+        the inverted noise of the source preserves the vessel tree much better than random
+        noise. \textbf{Heun} inversion keeps clearly more identity than Euler inversion
+        (40.9\% vs.\ 30.4\%) with the same swing and a higher label QWK, because its
+        second-order steps make the inversion more accurate.
+  \item \textbf{FlowEdit} with equal guidance is the most conservative (highest PSNR and
+        structure) but barely changes the grade. FlowEdit-hi ties \Heun{} 0.8.
+  \item \textbf{\Heun{} at $\tau_s=1.0$} gives the strongest grade control but can break the
+        anatomy at DR3/DR4.
+\end{itemize}
+We therefore selected \textbf{\Heun{} with $\tau_s=0.8$} as the default method.
+Figure~\ref{fig:methods} shows the samplers side by side, and Figure~\ref{fig:heun} shows
+the selected method adding lesions to a healthy eye and removing them from a diseased one.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.66\textwidth]{figures/methods_22365.png}
+\caption{Sampler comparison on a DR0 EyePACS source (first column) for targets DR0--DR4.
+Rows from top: SDEdit 0.7, \Heun{} 0.8, \Heun{} 1.0, FlowEdit 0.9, FlowEdit-hi 0.8,
+FlowEdit-hi 0.9. \Heun{} keeps the vessel tree identical while adding discrete
+exudate-like spots at DR3/DR4; at $\tau_s=1.0$ the DR4 image starts to lose anatomy.}
+\label{fig:methods}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/heun_showcase.png}
+\caption{\Heun{} ($\tau_s=0.8$). Top: a healthy (DR0) source, first column, edited to
+DR0--DR4; lesions appear progressively at higher grades. Bottom: a DR4 source with laser
+photocoagulation scars; the scars are removed at the DR0 and DR1 targets while the optic disc
+and vessels are unchanged.}
+\label{fig:heun}
+\end{figure}
+
+\subsection{External validation on DeepDRiD and comparison with the reference model}
+\label{sec:deepdrid}
+On five unseen DeepDRiD images (one per grade), \Heun{} 0.8 kept its behaviour
+(Table~\ref{tab:deepdrid}). For comparison we ran the publicly released model of
+Schmidt \emph{et al.}~\cite{schmidt2026} with its published structure-guided
+classifier-free guidance ($w_c=7$, $w_s=1.5$) starting from noise. That model produces
+high-quality images, but each one is a different eye (the optic disc even changes side,
+Figure~\ref{fig:deepdrid}), which is reflected in the low PSNR. The comparison is not
+like-for-like---our method starts from the source latent, theirs from noise---but it
+shows that image-anchored inversion is essential for counterfactuals.
+
+\begin{table}[H]
+\centering
+\caption{External test on 5 DeepDRiD images (one per grade).}
+\label{tab:deepdrid}
+\begin{tabular}{lcccc}
+\toprule
+Method & PSNR (dB) $\uparrow$ & Label QWK $\uparrow$ & Bleed $\downarrow$ & Swing $\uparrow$ \\
+\midrule
+Ours: v3 \Heun{} 0.8                   & \textbf{36.78} & \textbf{0.812} & \textbf{0.104} & $\mathbf{+2.61}$ \\
+Reference model~\cite{schmidt2026}, noise start & 18.18 & 0.539 & 0.404 & $+1.31$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/deepdrid_vs_paper.png}
+\caption{External DeepDRiD source (DR2, first column) edited to DR0--DR4. Top: ours
+(\Heun{} 0.8) keeps the same eye and changes the lesion load. Bottom: the reference
+model started from noise generates a different eye for every grade.}
+\label{fig:deepdrid}
+\end{figure}
+
+\subsection{FID matrix of the final method}
+Table~\ref{tab:fid} reports FID for every source-grade/target-grade pair, computed on the
+counterfactuals of the final method (v3, \Heun{}, $\tau_s=0.8$) against real EyePACS
+images. Each cell compares 5 edited images with a reference set of 350 real images.
+
+\begin{table}[H]
+\centering
+\caption{FID (lower is better) of \Heun{} counterfactuals; rows are the source grade,
+columns the target grade. Cells are shaded from light (low FID) to dark (high FID).}
+\label{tab:fid}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{l|ccccc}
+\toprule
+Source $\downarrow$ / Target $\rightarrow$ & DR0 & DR1 & DR2 & DR3 & DR4 \\
+\midrule
+DR0 & \cellcolor{red!12}118.56 & \cellcolor{red!13}119.26 & \cellcolor{red!13}119.95 & \cellcolor{red!13}118.99 & \cellcolor{red!34}140.46 \\
+DR1 & \cellcolor{red!8}112.36  & \cellcolor{red!7}110.89  & \cellcolor{red!8}112.66  & \cellcolor{red!10}115.47 & \cellcolor{red!37}143.65 \\
+DR2 & \cellcolor{red!12}118.13 & \cellcolor{red!10}115.99 & \cellcolor{red!15}121.36 & \cellcolor{red!27}133.22 & \cellcolor{red!40}146.86 \\
+DR3 & \cellcolor{red!2}105.96  & \cellcolor{red!0}102.45  & \cellcolor{red!2}105.49  & \cellcolor{red!11}116.61 & \cellcolor{red!45}151.64 \\
+DR4 & \cellcolor{red!9}114.92  & \cellcolor{red!6}110.35  & \cellcolor{red!10}115.62 & \cellcolor{red!13}118.92 & \cellcolor{red!49}155.41 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three observations follow from the matrix:
+\begin{enumerate}
+  \item For targets DR0--DR3 the FIDs lie between 102 and 133, with no systematic penalty
+        for large grade jumps (e.g.\ DR3$\to$DR1 is the lowest value, 102.45). Editing across
+        grades therefore does not push images off the real-image distribution more than
+        editing within a grade (the diagonal, 110.9--121.4).
+  \item The \textbf{DR4 column is consistently the worst} (140--155) for every source grade.
+        This matches the visual finding that the model renders proliferative disease partly
+        as global haze and blur instead of sharp neovascularisation.
+  \item Absolute values must be read with care: FID with only 5 samples per cell is strongly
+        biased upwards. Passing real images through the VAE alone already gives an FID of
+        about 109--139 at this sample size, so most cells are close to the reconstruction
+        floor. These numbers are therefore useful for comparing cells with each other, not
+        for comparison with FIDs published on thousands of samples.
+\end{enumerate}
+
+% ======================= 7 Discussion =============================
+\section{Discussion and Limitations}
+\begin{itemize}
+  \item \textbf{DR4 haze.} The strongest edits towards DR4 add global greying and blur.
+        We hypothesise that this is a dataset shortcut: in EyePACS many DR3/DR4 photographs
+        are also of poor quality, so the model partly learns ``severe = blurry''. Quality
+        filtering of the training set is the most direct fix.
+  \item \textbf{Lesion realism.} Healthy-to-severe edits add exudate-like spots, but few
+        realistic haemorrhages or new vessels, since the model has seen only 689 DR4 images.
+  \item \textbf{Training length.} The v3 validation loss was still decreasing; the reference
+        work trains on about 127k images with many more optimisation steps.
+  \item \textbf{Evaluation.} The grade probe itself reaches only QWK 0.546 on real images;
+        the identity metric favours models conditioned on the same encoder; and PSNR rewards
+        doing nothing. A proper large-sample FID and review by an ophthalmologist were not done.
+\end{itemize}
+
+% ======================= 8 Conclusion =============================
+\section{Conclusion and Future Work}
+We built an ordinal rectified-flow latent diffusion model that turns a colour fundus
+photograph into counterfactual versions of the same eye at every DR grade, as a tool
+against the scarcity of severe DR images. Using RETFound-DINOv2 as structural encoder
+failed because its embedding carries the source grade and suppresses the label; removing
+it, enlarging the data and replacing noise-start sampling by image-anchored editing
+solved the identity problem. Among SDEdit, Euler and Heun ODE inversion and FlowEdit,
+\textbf{\Heun{} at $\tau_s=0.8$} gave the best balance: about 37\,dB faithfulness to the
+source with a grade swing of almost three grades, and it transferred to an external
+dataset. Future work includes quality-filtering the training set to remove the DR4 haze,
+longer training, larger-sample FID, testing whether the generated images improve a DR
+grading classifier, and clinical review of the counterfactuals.
+
+% ======================= Acknowledgement ==========================
+\section*{Acknowledgement}
+We are deeply grateful to our guide, \textbf{Prof.\ Anurava Chakravarty}, for the
+constant guidance, encouragement and valuable feedback throughout this project. We thank
+Dhirubhai Ambani University for providing access to its high-performance computing
+cluster, on which all models were trained. We also thank EyePACS and Kaggle for making the
+diabetic retinopathy dataset publicly available, the DeepDRiD organisers for their
+external test data, and the authors of the ordinal diffusion work~\cite{schmidt2026} for
+releasing their code and model weights.
+
+% ======================= References ===============================
+\begin{thebibliography}{99}
+\footnotesize
+
+\bibitem{schmidt2026}
+G.~Schmidt, P.~Berens, and S.~M\"uller.
+\newblock Ordinal Diffusion Models for Color Fundus Images.
+\newblock \emph{arXiv preprint arXiv:2602.24013}, 2026. Accepted at MICCAI 2026.
+\newblock \url{https://arxiv.org/abs/2602.24013}
+
+\bibitem{teo2021}
+Z.~L.~Teo \emph{et al.}
+\newblock Global prevalence of diabetic retinopathy and projection of burden through 2045.
+\newblock \emph{Ophthalmology}, 128(11):1580--1591, 2021.
+
+\bibitem{wilkinson2003}
+C.~P.~Wilkinson \emph{et al.}
+\newblock Proposed international clinical diabetic retinopathy and diabetic macular edema disease severity scales.
+\newblock \emph{Ophthalmology}, 110(9):1677--1682, 2003.
+
+\bibitem{kaggle2015}
+EyePACS and Kaggle.
+\newblock Diabetic Retinopathy Detection challenge, 2015.
+\newblock \url{https://www.kaggle.com/c/diabetic-retinopathy-detection}
+
+\bibitem{cuadros2009}
+J.~Cuadros and G.~Bresnick.
+\newblock EyePACS: an adaptable telemedicine system for diabetic retinopathy screening.
+\newblock \emph{Journal of Diabetes Science and Technology}, 3(3):509--516, 2009.
+
+\bibitem{liu2022deepdrid}
+R.~Liu \emph{et al.}
+\newblock DeepDRiD: Diabetic retinopathy---grading and image quality estimation challenge.
+\newblock \emph{Patterns}, 3(6):100512, 2022.
+
+\bibitem{kingma2014}
+D.~P.~Kingma and M.~Welling.
+\newblock Auto-encoding variational Bayes.
+\newblock In \emph{ICLR}, 2014.
+
+\bibitem{rombach2022}
+R.~Rombach, A.~Blattmann, D.~Lorenz, P.~Esser, and B.~Ommer.
+\newblock High-resolution image synthesis with latent diffusion models.
+\newblock In \emph{CVPR}, 2022.
+
+\bibitem{zhang2018lpips}
+R.~Zhang, P.~Isola, A.~A.~Efros, E.~Shechtman, and O.~Wang.
+\newblock The unreasonable effectiveness of deep features as a perceptual metric.
+\newblock In \emph{CVPR}, 2018.
+
+\bibitem{peebles2023}
+W.~Peebles and S.~Xie.
+\newblock Scalable diffusion models with transformers.
+\newblock In \emph{ICCV}, 2023.
+
+\bibitem{ho2020}
+J.~Ho, A.~Jain, and P.~Abbeel.
+\newblock Denoising diffusion probabilistic models.
+\newblock In \emph{NeurIPS}, 2020.
+
+\bibitem{liu2023flow}
+X.~Liu, C.~Gong, and Q.~Liu.
+\newblock Flow straight and fast: Learning to generate and transfer data with rectified flow.
+\newblock In \emph{ICLR}, 2023.
+
+\bibitem{lipman2023}
+Y.~Lipman, R.~T.~Q.~Chen, H.~Ben-Hamu, M.~Nickel, and M.~Le.
+\newblock Flow matching for generative modeling.
+\newblock In \emph{ICLR}, 2023.
+
+\bibitem{ho2022cfg}
+J.~Ho and T.~Salimans.
+\newblock Classifier-free diffusion guidance.
+\newblock \emph{arXiv preprint arXiv:2207.12598}, 2022.
+
+\bibitem{zhou2023retfound}
+Y.~Zhou \emph{et al.}
+\newblock A foundation model for generalizable disease detection from retinal images.
+\newblock \emph{Nature}, 622:156--163, 2023.
+
+\bibitem{oquab2024}
+M.~Oquab \emph{et al.}
+\newblock DINOv2: Learning robust visual features without supervision.
+\newblock \emph{Transactions on Machine Learning Research}, 2024.
+
+\bibitem{meng2022sdedit}
+C.~Meng, Y.~He, Y.~Song, J.~Song, J.~Wu, J.-Y.~Zhu, and S.~Ermon.
+\newblock SDEdit: Guided image synthesis and editing with stochastic differential equations.
+\newblock In \emph{ICLR}, 2022.
+
+\bibitem{song2021ddim}
+J.~Song, C.~Meng, and S.~Ermon.
+\newblock Denoising diffusion implicit models.
+\newblock In \emph{ICLR}, 2021.
+
+\bibitem{karras2022}
+T.~Karras, M.~Aittala, T.~Aila, and S.~Laine.
+\newblock Elucidating the design space of diffusion-based generative models.
+\newblock In \emph{NeurIPS}, 2022.
+
+\bibitem{kulikov2025flowedit}
+V.~Kulikov, M.~Kleiner, I.~Huberman-Spiegelglas, and T.~Michaeli.
+\newblock FlowEdit: Inversion-free text-based editing using pre-trained flow models.
+\newblock In \emph{ICCV}, 2025.
+
+\bibitem{chen2020simclr}
+T.~Chen, S.~Kornblith, M.~Norouzi, and G.~Hinton.
+\newblock A simple framework for contrastive learning of visual representations.
+\newblock In \emph{ICML}, 2020.
+
+\bibitem{cohen1968}
+J.~Cohen.
+\newblock Weighted kappa: Nominal scale agreement with provision for scaled disagreement or partial credit.
+\newblock \emph{Psychological Bulletin}, 70(4):213--220, 1968.
+
+\bibitem{heusel2017}
+M.~Heusel, H.~Ramsauer, T.~Unterthiner, B.~Nessler, and S.~Hochreiter.
+\newblock GANs trained by a two time-scale update rule converge to a local Nash equilibrium.
+\newblock In \emph{NeurIPS}, 2017.
+
+\bibitem{parmar2022cleanfid}
+G.~Parmar, R.~Zhang, and J.-Y.~Zhu.
+\newblock On aliased resizing and surprising subtleties in GAN evaluation.
+\newblock In \emph{CVPR}, 2022.
+
+\end{thebibliography}
+
+\end{document}
