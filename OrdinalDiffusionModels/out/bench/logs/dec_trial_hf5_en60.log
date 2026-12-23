@@ -1,0 +1,28 @@
+[data] 19165 usable images, 1770 held-out patients -> 15987 for training (3996 steps/epoch)
+C:\Users\WIN\AppData\Local\Programs\Python\Python313\Lib\site-packages\torchvision\models\_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+C:\Users\WIN\AppData\Local\Programs\Python\Python313\Lib\site-packages\torchvision\models\_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Initializing VAE Model with parameters:
+  in_channels: 3
+  out_channels: 3
+  base_channels: 128
+  ch_mult: [1, 2, 4]
+  num_res_blocks: 2
+  latent_channels: 4
+  dropout: 0.0
+  use_attn_at_enc: [3]
+  use_attn_at_dec: [3]
+[val start] 32 held-out eyes, decode mu | original: PSNR 41.57 dB, L1 0.0058, LPIPS 0.0469, detail 0.803 | raw: PSNR 41.57 dB, L1 0.0058, LPIPS 0.0469, detail 0.803 | ema: PSNR 41.57 dB, L1 0.0058, LPIPS 0.0469, detail 0.803
+[warn] --disc_start 999999 >= --steps 300: the GAN loss never starts
+step 100/300 | rec 0.0477 lpips 0.0502 hf 0.0049 en 0.0009 g 0.0000 d 0.0000 w 0.0000 | gan off | 1.86 it/s | ~2 min left | mem 6.0 GB
+[val step 100] 32 held-out eyes, decode mu | original: PSNR 41.57 dB, L1 0.0058, LPIPS 0.0469, detail 0.803 | raw: PSNR 41.23 dB, L1 0.0061, LPIPS 0.0492, detail 0.832 | ema: PSNR 41.34 dB, L1 0.0060, LPIPS 0.0486, detail 0.916
+[best] step 100: EMA LPIPS 0.0486, PSNR 41.34 dB -> vae_ft_best.pt
+step 200/300 | rec 0.0495 lpips 0.0476 hf 0.0048 en 0.0008 g 0.0000 d 0.0000 w 0.0000 | gan off | 1.76 it/s | ~1 min left | mem 6.0 GB
+[val step 200] 32 held-out eyes, decode mu | original: PSNR 41.57 dB, L1 0.0058, LPIPS 0.0469, detail 0.803 | raw: PSNR 40.43 dB, L1 0.0071, LPIPS 0.0485, detail 0.907 | ema: PSNR 41.35 dB, L1 0.0060, LPIPS 0.0472, detail 0.973
+[best] step 200: EMA LPIPS 0.0472, PSNR 41.35 dB -> vae_ft_best.pt
+step 300/300 | rec 0.0469 lpips 0.0471 hf 0.0050 en 0.0008 g 0.0000 d 0.0000 w 0.0000 | gan off | 1.73 it/s | ~0 min left | mem 6.0 GB
+[val final] 32 held-out eyes, decode mu | original: PSNR 41.57 dB, L1 0.0058, LPIPS 0.0469, detail 0.803 | raw: PSNR 40.58 dB, L1 0.0066, LPIPS 0.0532, detail 1.139 | ema: PSNR 41.45 dB, L1 0.0059, LPIPS 0.0469, detail 0.977
+[best] step 300: EMA LPIPS 0.0469, PSNR 41.45 dB -> vae_ft_best.pt
+[done] 300 steps -> out/vae_dec_smoke_C/vae_ft_ema.pt, vae_ft_raw.pt, val_grid.png
+[best] step 300: EMA LPIPS 0.0469, PSNR 41.45 dB -> out/vae_dec_smoke_C/vae_ft_best.pt

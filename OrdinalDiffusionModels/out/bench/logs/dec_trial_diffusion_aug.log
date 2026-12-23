@@ -1,0 +1,26 @@
+[data] 19165 usable images, 1770 held-out patients -> 15987 for training (3996 steps/epoch)
+C:\Users\WIN\AppData\Local\Programs\Python\Python313\Lib\site-packages\torchvision\models\_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+C:\Users\WIN\AppData\Local\Programs\Python\Python313\Lib\site-packages\torchvision\models\_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Initializing VAE Model with parameters:
+  in_channels: 3
+  out_channels: 3
+  base_channels: 128
+  ch_mult: [1, 2, 4]
+  num_res_blocks: 2
+  latent_channels: 4
+  dropout: 0.0
+  use_attn_at_enc: [3]
+  use_attn_at_dec: [3]
+[val start] 32 held-out eyes, decode mu | original: PSNR 41.57 dB, L1 0.0058, LPIPS 0.0469, detail 0.803 | raw: PSNR 41.57 dB, L1 0.0058, LPIPS 0.0469, detail 0.803 | ema: PSNR 41.57 dB, L1 0.0058, LPIPS 0.0469, detail 0.803
+[warn] --disc_start 999999 >= --steps 60: the GAN loss never starts
+step 20/60 | rec 0.0592 lpips 0.0505 hf 0.0049 en 0.0015 g 0.0000 d 0.0000 w 0.0000 | gan off | 1.78 it/s | ~0 min left | mem 6.0 GB
+[val step 30] 32 held-out eyes, decode mu | original: PSNR 41.57 dB, L1 0.0058, LPIPS 0.0469, detail 0.803 | raw: PSNR 41.20 dB, L1 0.0062, LPIPS 0.0499, detail 0.710 | ema: PSNR 41.45 dB, L1 0.0060, LPIPS 0.0477, detail 0.698
+[best] step 30: EMA LPIPS 0.0477, PSNR 41.45 dB -> vae_ft_best.pt
+step 40/60 | rec 0.0530 lpips 0.0493 hf 0.0052 en 0.0015 g 0.0000 d 0.0000 w 0.0000 | gan off | 1.39 it/s | ~0 min left | mem 6.0 GB
+step 60/60 | rec 0.0477 lpips 0.0492 hf 0.0046 en 0.0014 g 0.0000 d 0.0000 w 0.0000 | gan off | 1.52 it/s | ~0 min left | mem 6.0 GB
+[val final] 32 held-out eyes, decode mu | original: PSNR 41.57 dB, L1 0.0058, LPIPS 0.0469, detail 0.803 | raw: PSNR 41.24 dB, L1 0.0062, LPIPS 0.0484, detail 0.711 | ema: PSNR 41.65 dB, L1 0.0059, LPIPS 0.0466, detail 0.721
+[best] step 60: EMA LPIPS 0.0466, PSNR 41.65 dB -> vae_ft_best.pt
+[done] 60 steps -> out/vae_dec_smoke/vae_ft_ema.pt, vae_ft_raw.pt, val_grid.png
+[best] step 60: EMA LPIPS 0.0466, PSNR 41.65 dB -> out/vae_dec_smoke/vae_ft_best.pt

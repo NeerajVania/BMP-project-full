@@ -1,0 +1,11 @@
+set,grade,n,fid
+real,0,2000,3.5220
+real,1,1638,5.3772
+real,2,2000,8.6984
+real,3,780,25.3286
+real,4,624,48.5778
+paper_equistruct,0,2000,32.2486
+paper_equistruct,1,2000,33.8051
+paper_equistruct,2,2000,40.2655
+paper_equistruct,3,2000,49.7808
+paper_equistruct,4,2000,71.4808

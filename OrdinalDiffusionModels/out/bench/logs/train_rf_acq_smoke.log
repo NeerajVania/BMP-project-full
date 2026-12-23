@@ -1,0 +1,22 @@
+[ft] {'exp': 'model_weights/RF_v3_hparams_local', 'init': None, 'out': 'out/bench/_t_train', 'use_acq': 1, 'cumulative': 0, 'epochs': 10, 'limit_steps': 30, 'batch': 8, 'workers': 2, 'lr': 2e-05, 'lr_new': 0.0002, 'p_drop': 0.1, 'p_acq_drop': 0.1, 'ema': 0.999, 'split': 'v3', 'split_seed': 42, 'holdout': ['out/fid_fair/cf_sources_v1.csv', 'out/fid_fair/cf_sources_dev.csv'], 'holdout_patients': [39457, 13], 'diag_n': 8, 'save_dtype': 'bf16', 'save_raw': 0, 'seed': 0, 'log_every': 10, 'tiny': 1}
+Initializing VAE Model with parameters:
+  in_channels: 3
+  out_channels: 3
+  base_channels: 128
+  ch_mult: [1, 2, 4]
+  num_res_blocks: 2
+  latent_channels: 4
+  dropout: 0.0
+  use_attn_at_enc: [3]
+  use_attn_at_dec: [3]
+[ft] DiT params 1.7 M + new 37.4 k
+[ft] 19165 images | split v3: 17233 training images [8985, 2172, 4691, 781, 604] | v3 val split 1932 images [1014, 248, 511, 74, 85] (md5 of names 1f4070b860)
+ATTENTION: Using gamma = 1.0  for imbalanced sampler
+[diag] v3 (step 0) with sharpness: held-out velocity MSE 3.10761 | per grade 3.48023 / 3.09830 / 3.30166 / 2.68332 / 2.97455
+[diag] v3 (step 0) sharpness dropped: held-out velocity MSE 3.10761 | per grade 3.48023 / 3.09830 / 3.30166 / 2.68332 / 2.97455
+[ft] step 10/30 loss 3.2449 | 0.62 it/s, ~1 min left | acq out-layer norm 0.002
+[ft] step 20/30 loss 3.0523 | 1.07 it/s, ~0 min left | acq out-layer norm 0.024
+[ft] step 30/30 loss 3.2286 | 1.41 it/s, ~0 min left | acq out-layer norm 0.096
+[diag] EMA after 30 steps with sharpness: held-out velocity MSE 3.10668 | per grade 3.47920 / 3.09737 / 3.30075 / 2.68247 / 2.97360
+[diag] EMA after 30 steps sharpness dropped: held-out velocity MSE 3.10668 | per grade 3.47920 / 3.09737 / 3.30075 / 2.68247 / 2.97360
+[ft] saved out/bench/_t_train/ema.pt (bf16) after 30 steps, 0.5 min

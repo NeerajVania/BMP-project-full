@@ -1,0 +1,20 @@
+C:\Users\WIN\AppData\Local\Temp\claude\s\031540818344\scratchpad\decoder_blur_gain.py:91: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\utils\tensor_numpy.cpp:209.)
+  X, mk, sd_l = photo(ns), mask[pick], sl[np.isfinite(sl)].std()
+Initializing VAE Model with parameters:
+  in_channels: 3
+  out_channels: 3
+  base_channels: 128
+  ch_mult: [1, 2, 4]
+  num_res_blocks: 2
+  latent_channels: 4
+  dropout: 0.0
+  use_attn_at_enc: [3]
+  use_attn_at_dec: [3]
+sanity: encoder reproduces the cached latents, max |diff| 0.00e+00
+== 3. known blur on 160 real eyes (32 per grade); change against sigma 0, mean (SE)
+   decoded with original
+   decoded with phase-2
+   decoded with detail
+ sigma 0.4: photo -0.160 (0.010) | latent -0.050 (0.003) | original -0.064 (0.004) keeps 40% | phase-2 -0.096 (0.006) keeps 60% | detail -0.082 (0.005) keeps 51%
+ sigma 0.5: photo -0.700 (0.018) | latent -0.232 (0.005) | original -0.285 (0.008) keeps 41% | phase-2 -0.384 (0.012) keeps 55% | detail -0.346 (0.013) keeps 49%
+ sigma 0.7: photo -1.594 (0.030) | latent -0.557 (0.010) | original -0.649 (0.016) keeps 41% | phase-2 -0.841 (0.025) keeps 53% | detail -0.770 (0.027) keeps 48%

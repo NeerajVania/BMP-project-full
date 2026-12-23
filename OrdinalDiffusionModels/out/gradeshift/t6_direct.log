@@ -1,0 +1,16 @@
+Initializing VAE Model with parameters:
+  in_channels: 3
+  out_channels: 3
+  base_channels: 128
+  ch_mult: [1, 2, 4]
+  num_res_blocks: 2
+  latent_channels: 4
+  dropout: 0.0
+  use_attn_at_enc: [3]
+  use_attn_at_dec: [3]
+  8/40 eyes (1.2 min, ~5 min left)
+  16/40 eyes (2.8 min, ~4 min left)
+  24/40 eyes (4.4 min, ~3 min left)
+  32/40 eyes (5.3 min, ~1 min left)
+  40/40 eyes (5.8 min, ~0 min left)
+[gen] saved out/gradeshift/v1_direct/latents_cfg3.pt (5.8 min)

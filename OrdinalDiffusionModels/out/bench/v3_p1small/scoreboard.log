@@ -1,0 +1,18 @@
+{'set': 'real eyes', 'FID': 9.3, 'FID_sd': 0, 'QWK': 0.589, 'acc': 0.441, 'swing': 2.2}
+{'set': 'VAE only, phase-2 decoder', 'FID': 11.0, 'FID_sd': 0, 'QWK': 0.542, 'acc': 0.393, 'swing': 1.96}
+{'set': 'VAE only, detail decoder', 'FID': 10.0, 'FID_sd': 0, 'QWK': 0.523, 'acc': 0.4, 'swing': 1.92}
+{'set': 'edits: v3_p2dec', 'FID': np.float64(13.1), 'FID_sd': np.float64(0.3), 'QWK': 0.542, 'acc': 0.353, 'swing': 2.23}
+{'set': 'edits: v3', 'FID': np.float64(11.9), 'FID_sd': np.float64(0.3), 'QWK': 0.542, 'acc': 0.356, 'swing': 2.27}
+{'set': 'edits: v3_p1small', 'FID': np.float64(11.8), 'FID_sd': np.float64(0.3), 'QWK': 0.548, 'acc': 0.373, 'swing': 2.27}
+{'set': "from noise: paper's model", 'FID': np.float64(38.4), 'FID_sd': np.float64(0.5), 'QWK': 0.779, 'acc': 0.472, 'swing': 3.38}
+{'set': 'from noise: our v3, CFG 4', 'FID': np.float64(48.1), 'FID_sd': np.float64(0.8), 'QWK': 0.641, 'acc': 0.391, 'swing': 2.99}
+
+                      set  FID  FID_sd   QWK   acc  swing
+                real eyes  9.3     0.0 0.589 0.441   2.20
+VAE only, phase-2 decoder 11.0     0.0 0.542 0.393   1.96
+ VAE only, detail decoder 10.0     0.0 0.523 0.400   1.92
+          edits: v3_p2dec 13.1     0.3 0.542 0.353   2.23
+                edits: v3 11.9     0.3 0.542 0.356   2.27
+        edits: v3_p1small 11.8     0.3 0.548 0.373   2.27
+from noise: paper's model 38.4     0.5 0.779 0.472   3.38
+from noise: our v3, CFG 4 48.1     0.8 0.641 0.391   2.99

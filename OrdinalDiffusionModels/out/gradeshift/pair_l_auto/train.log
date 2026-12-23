@@ -1,0 +1,32 @@
+{'name': 'pair_l', 'minutes': 40.0, 'bs': 32, 'ch': 96, 'lr': 0.0002, 'up': 0.5, 'iden': 0.3, 'visible': 1, 'sigmax': 0.8, 'lesw': 1.0, 'init': 'pair_s'}
+photos without a pair [600, 600, 600, 487, 319] | with a pair [197, 68, 108, 137, 113]
+it 250 80s loss with source 0.2304 | without 0.3203 | 3.11 it/s
+it 500 158s loss with source 0.2329 | without 0.3339 | 3.17 it/s
+it 750 236s loss with source 0.2333 | without 0.3364 | 3.18 it/s
+it 1000 314s loss with source 0.2340 | without 0.3301 | 3.18 it/s
+it 1250 392s loss with source 0.2290 | without 0.3267 | 3.19 it/s
+it 1500 469s loss with source 0.2315 | without 0.3271 | 3.20 it/s
+it 1750 545s loss with source 0.2251 | without 0.3222 | 3.21 it/s
+it 2000 622s loss with source 0.2254 | without 0.3256 | 3.22 it/s
+it 2250 698s loss with source 0.2324 | without 0.3236 | 3.22 it/s
+it 2500 775s loss with source 0.2201 | without 0.3215 | 3.22 it/s
+it 2750 852s loss with source 0.2185 | without 0.3182 | 3.23 it/s
+it 3000 929s loss with source 0.2206 | without 0.3192 | 3.23 it/s
+it 3250 1006s loss with source 0.2184 | without 0.3213 | 3.23 it/s
+it 3500 1083s loss with source 0.2225 | without 0.3191 | 3.23 it/s
+it 3750 1161s loss with source 0.2146 | without 0.3111 | 3.23 it/s
+it 4000 1239s loss with source 0.2146 | without 0.3149 | 3.23 it/s
+it 4250 1317s loss with source 0.2160 | without 0.3167 | 3.23 it/s
+it 4500 1394s loss with source 0.2191 | without 0.3047 | 3.23 it/s
+it 4750 1471s loss with source 0.2117 | without 0.3076 | 3.23 it/s
+it 5000 1549s loss with source 0.2149 | without 0.3052 | 3.23 it/s
+it 5250 1626s loss with source 0.2098 | without 0.3031 | 3.23 it/s
+it 5500 1704s loss with source 0.2075 | without 0.3034 | 3.23 it/s
+it 5750 1781s loss with source 0.2064 | without 0.2975 | 3.23 it/s
+it 6000 1859s loss with source 0.2106 | without 0.3007 | 3.23 it/s
+it 6250 1936s loss with source 0.2062 | without 0.3023 | 3.23 it/s
+it 6500 2012s loss with source 0.2087 | without 0.3020 | 3.23 it/s
+it 6750 2089s loss with source 0.2035 | without 0.2945 | 3.23 it/s
+it 7000 2165s loss with source 0.2019 | without 0.3019 | 3.23 it/s
+it 7250 2242s loss with source 0.2012 | without 0.2973 | 3.23 it/s
+it 7500 2322s loss with source 0.2061 | without 0.2941 | 3.23 it/s

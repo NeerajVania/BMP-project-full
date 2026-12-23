@@ -1,0 +1,13 @@
+{'name': 'pair_s', 'minutes': 10.0, 'bs': 32, 'ch': 96, 'up': 0.5, 'iden': 0.3, 'visible': 1, 'lr': 0.0002, 'sigmax': 0.8, 'init': 'pair', 'lesw': 1.0}
+unpaired pool per grade [600, 600, 600, 487, 319]
+paired eyes per grade [197, 68, 108, 137, 113]
+lesion maps 49s, 99th percentile 3.4
+52.0 M parameters
+it 250 81s loss with source 0.3004 | without 0.3529 | 3.09 it/s
+it 500 159s loss with source 0.2532 | without 0.3571 | 3.15 it/s
+it 750 236s loss with source 0.2484 | without 0.3547 | 3.18 it/s
+it 1000 313s loss with source 0.2448 | without 0.3432 | 3.20 it/s
+it 1250 391s loss with source 0.2371 | without 0.3356 | 3.20 it/s
+it 1500 468s loss with source 0.2368 | without 0.3301 | 3.20 it/s
+it 1750 546s loss with source 0.2288 | without 0.3228 | 3.21 it/s
+saved 1923 steps

@@ -1,0 +1,12 @@
+pair_s sig 0.1 | healthy photo        | input E 0.36 | -> DR0 0.54/0.34 PSNR 35.5 | -> DR2 0.93/1.31 PSNR 34.6 | -> DR3 1.41/1.99 PSNR 33.5
+pair_s sig 0.1 | healthy, through v3  | input E 0.14 | -> DR0 0.29/0.13 PSNR 35.5 | -> DR2 0.59/0.96 PSNR 34.6 | -> DR3 1.03/1.73 PSNR 33.5
+pair_s sig 0.1 | cured DR2            | input E 0.21 | -> DR0 0.33/0.15 PSNR 36.0 | -> DR2 0.70/0.88 PSNR 35.1 | -> DR3 1.24/1.69 PSNR 33.9
+pair_s sig 0.1 | cured DR3            | input E 0.35 | -> DR0 0.42/0.19 PSNR 36.3 | -> DR2 0.85/1.03 PSNR 35.2 | -> DR3 1.17/1.90 PSNR 34.0
+   target DR2: rise of healthy eyes over their own DR0 result [0.39 0.97], of cured eyes [0.37 0.73] (plain, robust)
+   target DR3: rise of healthy eyes over their own DR0 result [0.86 1.65], of cured eyes [0.75 1.71] (plain, robust)
+pair_s sig 0.5 | healthy photo        | input E 0.36 | -> DR0 0.83/0.57 PSNR 29.1 | -> DR2 1.36/1.66 PSNR 28.6 | -> DR3 1.83/2.41 PSNR 27.9
+pair_s sig 0.5 | healthy, through v3  | input E 0.14 | -> DR0 0.75/0.50 PSNR 29.0 | -> DR2 1.28/1.59 PSNR 28.5 | -> DR3 1.77/2.35 PSNR 27.9
+pair_s sig 0.5 | cured DR2            | input E 0.21 | -> DR0 0.63/0.43 PSNR 29.7 | -> DR2 1.17/1.60 PSNR 29.2 | -> DR3 1.73/2.38 PSNR 28.6
+pair_s sig 0.5 | cured DR3            | input E 0.35 | -> DR0 0.73/0.47 PSNR 29.7 | -> DR2 1.37/1.69 PSNR 29.1 | -> DR3 1.94/2.42 PSNR 28.5
+   target DR2: rise of healthy eyes over their own DR0 result [0.53 1.09], of cured eyes [0.54 1.17] (plain, robust)
+   target DR3: rise of healthy eyes over their own DR0 result [1.   1.84], of cured eyes [1.21 1.95] (plain, robust)

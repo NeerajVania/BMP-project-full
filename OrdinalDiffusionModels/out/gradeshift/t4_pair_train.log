@@ -1,0 +1,15 @@
+{'name': 'pair', 'minutes': 20.0, 'bs': 32, 'ch': 96, 'up': 0.5, 'iden': 0.3, 'visible': 0, 'lr': 0.0002}
+unpaired pool per grade [600, 600, 600, 487, 319]
+paired eyes per grade [197, 191, 184, 161, 155]
+52.0 M parameters
+it 250 127s loss with source 1.2778 | without 1.4008 | 1.98 it/s
+it 500 239s loss with source 0.3360 | without 0.6430 | 2.09 it/s
+it 750 353s loss with source 0.2158 | without 0.5088 | 2.13 it/s
+it 1000 465s loss with source 0.1905 | without 0.4533 | 2.15 it/s
+it 1250 578s loss with source 0.1787 | without 0.4082 | 2.16 it/s
+it 1500 694s loss with source 0.1755 | without 0.3933 | 2.16 it/s
+it 1750 811s loss with source 0.1662 | without 0.3752 | 2.16 it/s
+it 2000 930s loss with source 0.1631 | without 0.3660 | 2.15 it/s
+it 2250 1054s loss with source 0.1682 | without 0.3610 | 2.13 it/s
+it 2500 1187s loss with source 0.1580 | without 0.3425 | 2.11 it/s
+saved 2528 steps

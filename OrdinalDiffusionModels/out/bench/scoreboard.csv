@@ -1,0 +1,10 @@
+set,FID,FID_sd,QWK,acc,swing
+real eyes,9.3,0.0,0.589,0.441,2.2
+"VAE only, phase-2 decoder",11.0,0.0,0.542,0.393,1.96
+"VAE only, detail decoder",10.0,0.0,0.523,0.4,1.92
+edits: v3_p2dec,13.1,0.3,0.542,0.353,2.23
+edits: v3,11.9,0.3,0.542,0.356,2.27
+edits: v3_p1small,11.8,0.3,0.548,0.373,2.27
+edits: v3_p1small_w6,11.9,0.3,0.552,0.381,2.27
+from noise: paper's model,38.4,0.5,0.779,0.472,3.38
+"from noise: our v3, CFG 4",48.1,0.8,0.641,0.391,2.99
