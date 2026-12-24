@@ -33,6 +33,8 @@ Sets ending in `_tune` hold the tuning eyes (`quick_shift.py`), the others the 1
 | P1 with P4 and P5a | `P1/pair_e4_tune` | 240 tuning | from noise, CFG 4 | - | 5.3 / 5.2 | 23.4 / 20.4 | 38.0 |
 | P1 with P4 and P5a | `P1/pair_e5_tune` | 240 tuning | from noise, CFG 6 | - | 5.3 / 5.1 | 37.1 / 33.0 | 38.1 |
 | P1 with P4 and P5a | `P1/pair_e6_tune` | 240 tuning | as e4, but asked for the eye's own grade (0->0, 1->1): the control | - | - / - | - / - | - |
+| P5b neighbour-grade loss on P1 | `P5/pair_adj` | 1000 benchmark | from noise, CFG 4 | 11.53 +- 0.30 | 4.8 / 4.8 | 8.0 / 7.0 | 37.6 |
+| P5b neighbour-grade loss on P1 | `P5/pair_adj_e1_tune` | 240 tuning | from noise, CFG 4 | - | 5.2 / 4.8 | 9.2 / 6.9 | 38.0 |
 | P5d CFG 2 for DR4 -> DR3 only | `P5/p5d_43cfg2` | 1000 benchmark | v3's edits, only 4->3 is new | 11.81 +- 0.31 | 0.2 / 0.1 | 2.2 / 1.5 | 41.0 |
 | P6 detour over DR4 | `P6/via` | 1000 benchmark | CFG 3, noise level 0.6 on the way back down, only 0->2 and 1->2, the rest is v3's | 12.36 +- 0.29 | 6.3 / 4.9 | 2.2 / 1.5 | 37.3 |
 | P6 detour over DR4 | `P6/via_a_tune` | 240 tuning | CFG 3 both ways | - | 0.8 / 0.6 | 8.1 / 5.6 | 39.4 |
@@ -57,8 +59,6 @@ Sets ending in `_tune` hold the tuning eyes (`quick_shift.py`), the others the 1
 | P3 ordinal guidance | `P3/ord_e1_tune` | 240 tuning | CFG 3, scale 3 |
 | P4 visible disease, alone | `P4/vis` | 1000 benchmark | CFG 3 |
 | P4 visible disease, alone | `P4/vis_e1_tune` | 240 tuning | CFG 3 |
-| P5b neighbour-grade loss on P1 | `P5/pair_adj` | 1000 benchmark | from noise, CFG 4 |
-| P5b neighbour-grade loss on P1 | `P5/pair_adj_e1_tune` | 240 tuning | from noise, CFG 4 |
 
 ## Known sets, measured the same way
 
@@ -104,3 +104,6 @@ Graded on the main laptop with the Berens graders, 1000 benchmark eyes. Share = 
 - **P3 fails its first check.** After 45 minutes of training the classifier on noisy latents reaches an AUC for DR2+ of 0.605 at tau 0.6 (0.60 to 0.62 at all
   noise levels); the plan needs about 0.70 and says to drop P3 below that. It trained for 168,000 steps and overfits: the 12-minute version had 0.66.
   Only the default setting (CFG 3, scale 3) is still run, at the very end, so that the table is complete.
+- **P5b log (P1 with `--adj_w 0.1`):** same data and flags as P1, only the neighbour-grade loss is new. It removes P1's flood of lesions for DR3 and DR4
+  (new spots 0->3 8.0 instead of 19.5, 0->4 13.2 instead of 46.6) and has the lowest FID of all sets. For the target DR1 it adds 3.2 new spots to a
+  healthy eye, more than v3 (0.1).
