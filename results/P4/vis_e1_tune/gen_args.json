@@ -1,0 +1,51 @@
+{
+ "exp": "model_weights/RF_v3",
+ "ckpt": "/tmp/s202301060-night/vis/ema.pt",
+ "out": "/tmp/s202301060-night/vis/vis_e1_tune",
+ "mode": "edit",
+ "start": "inv",
+ "base": "out/bench/v3_inversion/latents_cfg3.pt",
+ "do": [
+  "01",
+  "02",
+  "12",
+  "03",
+  "13",
+  "23",
+  "04",
+  "14",
+  "24",
+  "34"
+ ],
+ "via": 4,
+ "cfg2": null,
+ "tau2": null,
+ "cfg": 3.0,
+ "tau": 0.8,
+ "steps": 25,
+ "sig": 0.1,
+ "cured": 0,
+ "visible": [
+  2,
+  3
+ ],
+ "clf": null,
+ "clf_scale": 0.0,
+ "clf_cap": 0.3,
+ "clf_when": "up",
+ "sources": "out/gradeshift/tune_sources.csv",
+ "per_grade": 80,
+ "source_grades": [
+  0,
+  1,
+  2
+ ],
+ "targets": [
+  2,
+  3,
+  4
+ ],
+ "batch": 32,
+ "bf16": 1,
+ "tiny": 0
+}
