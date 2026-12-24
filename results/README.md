@@ -33,6 +33,8 @@ Sets ending in `_tune` hold the tuning eyes (`quick_shift.py`), the others the 1
 | P1 with P4 and P5a | `P1/pair_e4_tune` | 240 tuning | from noise, CFG 4 | - | 5.3 / 5.2 | 23.4 / 20.4 | 38.0 |
 | P1 with P4 and P5a | `P1/pair_e5_tune` | 240 tuning | from noise, CFG 6 | - | 5.3 / 5.1 | 37.1 / 33.0 | 38.1 |
 | P1 with P4 and P5a | `P1/pair_e6_tune` | 240 tuning | as e4, but asked for the eye's own grade (0->0, 1->1): the control | - | - / - | - / - | - |
+| P2 grade LoRA | `P2/lora` | 1000 benchmark | CFG 3 | 14.63 +- 0.22 | 23.0 / 6.6 | 40.7 / 20.0 | 31.4 |
+| P2 grade LoRA | `P2/lora_e1_tune` | 240 tuning | CFG 3 | - | 20.9 / 6.8 | 35.8 / 19.8 | 31.3 |
 | P4 visible disease, alone | `P4/vis` | 1000 benchmark | CFG 3 | 11.94 +- 0.31 | 0.4 / 0.1 | 3.9 / 2.2 | 40.8 |
 | P4 visible disease, alone | `P4/vis_e1_tune` | 240 tuning | CFG 3 | - | 0.1 / 0.1 | 2.6 / 2.0 | 41.4 |
 | P5b neighbour-grade loss on P1 | `P5/pair_adj` | 1000 benchmark | from noise, CFG 4 | 11.53 +- 0.30 | 4.8 / 4.8 | 8.0 / 7.0 | 37.6 |
@@ -53,8 +55,6 @@ Sets ending in `_tune` hold the tuning eyes (`quick_shift.py`), the others the 1
 
 | plan | folder | eyes | settings |
 |---|---|---|---|
-| P2 grade LoRA | `P2/lora` | 1000 benchmark | CFG 3 |
-| P2 grade LoRA | `P2/lora_e1_tune` | 240 tuning | CFG 3 |
 | P2 control, steps do not know the grade | `P2/lora_ctrl` | 1000 benchmark | CFG 3 |
 | P2 control, steps do not know the grade | `P2/lora_ctrl_e1_tune` | 240 tuning | CFG 3 |
 | P3 ordinal guidance | `P3/ord` | 1000 benchmark | CFG 3, scale 3 |
@@ -112,3 +112,6 @@ Graded on the main laptop with the Berens graders, 1000 benchmark eyes. Share = 
   healthy eye, more than v3 (0.1).
 - **P4 log (alone, compare with `ctrl`):** the neighbour grade explains the validation photos worse by +0.02/+0.08/+0.14/+0.23/-0.20 % after training.
   It hardly adds anything for DR2 (0.4 new spots per eye, the mark is 1.0) and just misses the mark for DR3 (3.9, the mark is 4.0).
+- **P2 log:** the first check of the plan passes: the neighbour grade explains the validation photos worse by +0.22 % for DR2 (before +0.09) and +0.43 %
+  for DR3 (before +0.14), so the steps do carry the grade. For DR0 it is -1.61 %: DR0 switches no step on and stays exactly v3, while the other grades
+  profit from the extra training.
